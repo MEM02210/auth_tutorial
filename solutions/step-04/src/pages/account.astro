@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const user = Astro.locals.user;
+if (!user) return Astro.redirect('/login');
+---
+
+<BaseLayout title="アカウント / パスキー管理">
+  <p>
+    パスキーは「秘密鍵が端末（Touch ID・スマホ・セキュリティキー）から出ない」認証方式です。
+    サーバーに保存されるのは公開鍵だけなので、DB が漏れてもログインには使えません。
+  </p>
+
+  <h2>登録済みパスキー</h2>
+  <div id="passkey-list" class="card">読み込み中…</div>
+
+  <h2>新しいパスキーを登録</h2>
+  <form id="add-form">
+    <label>
+      表示名
+      <input name="name" required value="MacBook (Touch ID)" />
+    </label>
+    <button type="submit">パスキーを登録</button>
+    <p class="msg" id="msg"></p>
+  </form>
+
+  <script>
+    import { authClient } from '../lib/auth-client';
+
+    const list = document.querySelector<HTMLDivElement>('#passkey-list')!;
+    const form = document.querySelector<HTMLFormElement>('#add-form')!;
+    const msg = document.querySelector<HTMLParagraphElement>('#msg')!;
+
+    async function render() {
+      const { data, error } = await authClient.passkey.listUserPasskeys();
+
+      if (error) {
+        list.textContent = `一覧の取得に失敗しました: ${error.message ?? error.statusText}`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        list.textContent = 'まだパスキーがありません。下のフォームから登録してください。';
+        return;
+      }
+
+      list.innerHTML = '';
+      const table = document.createElement('table');
+      table.innerHTML =
+        '<thead><tr><th>名前</th><th>種別</th><th>登録日</th><th></th></tr></thead>';
+      const tbody = document.createElement('tbody');
+
+      for (const key of data) {
+        const tr = document.createElement('tr');
+
+        const name = document.createElement('td');
+        name.textContent = key.name ?? '(名前なし)';
+
+        const type = document.createElement('td');
+        // deviceType: 'singleDevice'（この端末限定） / 'multiDevice'（クラウド同期）
+        type.textContent = key.deviceType === 'multiDevice' ? '同期パスキー' : '端末専用';
+
+        const created = document.createElement('td');
+        created.textContent = key.createdAt
+          ? new Date(key.createdAt).toLocaleDateString('ja-JP')
+          : '—';
+
+        const action = document.createElement('td');
+        const del = document.createElement('button');
+        del.type = 'button';
+        del.className = 'link';
+        del.textContent = '削除';
+        del.addEventListener('click', async () => {
+          await authClient.passkey.deletePasskey({ id: key.id });
+          await render();
+        });
+        action.append(del);
+
+        tr.append(name, type, created, action);
+        tbody.append(tr);
+      }
+
+      table.append(tbody);
+      list.append(table);
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button')!;
+      msg.dataset.tone = '';
+      msg.textContent = '端末の認証を待っています…';
+      button.disabled = true;
+
+      // ここでブラウザの WebAuthn ダイアログ（Touch ID など）が開く
+      const result = await authClient.passkey.addPasskey({
+        name: String(new FormData(form).get('name')),
+      });
+
+      button.disabled = false;
+
+      if (result?.error) {
+        msg.dataset.tone = 'error';
+        msg.textContent = `登録に失敗しました: ${result.error.message ?? result.error.statusText}`;
+        return;
+      }
+
+      msg.textContent = '登録しました。ログアウトしてパスキーでログインしてみましょう。';
+      await render();
+    });
+
+    void render();
+  </script>
+</BaseLayout>

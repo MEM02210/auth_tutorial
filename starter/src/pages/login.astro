@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+if (Astro.locals.user) return Astro.redirect('/dashboard');
+---
+
+<BaseLayout title="ログイン">
+  <form id="login-form">
+    <label>
+      メールアドレス
+      <input name="email" type="email" required autocomplete="username" />
+    </label>
+    <label>
+      パスワード
+      <input name="password" type="password" required autocomplete="current-password" />
+    </label>
+    <button type="submit">パスワードでログイン</button>
+    <p class="msg" id="msg"></p>
+  </form>
+
+  <p>アカウントがない場合は <a href="/signup">新規登録</a>。</p>
+
+  <script>
+    import { authClient } from '../lib/auth-client';
+
+    const form = document.querySelector<HTMLFormElement>('#login-form')!;
+    const msg = document.querySelector<HTMLParagraphElement>('#msg')!;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      msg.dataset.tone = '';
+
+      // TODO(02-7): authClient.signIn.email({ email, password }) を呼び、
+      //             成功したら /dashboard へ遷移する
+      console.log('入力値:', Object.fromEntries(data));
+
+      msg.dataset.tone = 'error';
+      msg.textContent = 'TODO(02-7): signIn.email を呼び出してください';
+    });
+
+    // TODO(04-5): 「パスキーでログイン」ボタンを追加し、authClient.signIn.passkey() を呼ぶ
+    // TODO(04-6): Conditional UI（autoFill: true）にも挑戦してみる
+    // TODO(05-2): GitHub ログインボタンを追加し、authClient.signIn.social({ provider: 'github' }) を呼ぶ
+  </script>
+</BaseLayout>

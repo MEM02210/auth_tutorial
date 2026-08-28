@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+if (!Astro.locals.user) return Astro.redirect('/login');
+---
+
+<BaseLayout title="アカウント / パスキー管理">
+  <p class="card">
+    <strong>Step 04 の演習エリアです。</strong>
+    <code>docs/04-passkey.md</code> に沿って、パスキーの登録・一覧・削除 UI をここに実装します。
+    解答は <code>npm run solve 04</code>。
+  </p>
+
+  <!--
+    TODO(04-7): 登録済みパスキーの一覧を表示する
+      authClient.passkey.listUserPasskeys() → { data, error }
+    TODO(04-8): 新しいパスキーを登録するフォームを作る
+      authClient.passkey.addPasskey({ name })
+    TODO(04-9): 各行に削除ボタンを付ける
+      authClient.passkey.deletePasskey({ id })
+  -->
+</BaseLayout>

@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+if (Astro.locals.user) return Astro.redirect('/dashboard');
+---
+
+<BaseLayout title="新規登録">
+  <p>メールアドレスとパスワードでアカウントを作ります（パスワードは8文字以上）。</p>
+
+  <form id="signup-form">
+    <label>
+      名前
+      <input name="name" required autocomplete="name" value="演習ユーザー" />
+    </label>
+    <label>
+      メールアドレス
+      <input name="email" type="email" required autocomplete="username" />
+    </label>
+    <label>
+      パスワード
+      <input name="password" type="password" required minlength="8" autocomplete="new-password" />
+    </label>
+    <button type="submit">登録する</button>
+    <p class="msg" id="msg"></p>
+  </form>
+
+  <p>すでにアカウントがある場合は <a href="/login">ログイン</a>。</p>
+
+  <script>
+    import { authClient } from '../lib/auth-client';
+
+    const form = document.querySelector<HTMLFormElement>('#signup-form')!;
+    const msg = document.querySelector<HTMLParagraphElement>('#msg')!;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const button = form.querySelector('button')!;
+      const data = new FormData(form);
+
+      button.disabled = true;
+      msg.dataset.tone = '';
+      msg.textContent = '登録中…';
+
+      // TODO(02-6): authClient.signUp.email({ name, email, password }) を呼び、
+      //             成功したら location.href = '/dashboard'、失敗したら msg にエラーを出す。
+      //             戻り値は { data, error } の形。
+      console.log('入力値:', Object.fromEntries(data));
+
+      button.disabled = false;
+      msg.dataset.tone = 'error';
+      msg.textContent = 'TODO(02-6): signUp.email を呼び出してください';
+    });
+  </script>
+</BaseLayout>

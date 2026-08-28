@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+if (Astro.locals.user) return Astro.redirect('/dashboard');
+---
+
+<BaseLayout title="ログイン">
+  <form id="login-form">
+    <label>
+      メールアドレス
+      <input name="email" type="email" required autocomplete="username" />
+    </label>
+    <label>
+      パスワード
+      <input name="password" type="password" required autocomplete="current-password" />
+    </label>
+    <button type="submit">パスワードでログイン</button>
+    <p class="msg" id="msg"></p>
+  </form>
+
+  <p>アカウントがない場合は <a href="/signup">新規登録</a>。</p>
+
+  <script>
+    import { authClient } from '../lib/auth-client';
+
+    const form = document.querySelector<HTMLFormElement>('#login-form')!;
+    const msg = document.querySelector<HTMLParagraphElement>('#msg')!;
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      msg.dataset.tone = '';
+      msg.textContent = 'ログイン中…';
+
+      const { error } = await authClient.signIn.email({
+        email: String(data.get('email')),
+        password: String(data.get('password')),
+      });
+
+      if (error) {
+        msg.dataset.tone = 'error';
+        msg.textContent = `ログインに失敗しました: ${error.message ?? error.statusText}`;
+        return;
+      }
+      location.href = '/dashboard';
+    });
+  </script>
+</BaseLayout>

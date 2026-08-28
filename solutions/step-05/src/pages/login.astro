@@ -1,0 +1,107 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { env } from '../lib/env';
+
+if (Astro.locals.user) return Astro.redirect('/dashboard');
+
+// GitHub OAuth は .env が揃っている時だけボタンを出す（Step 05 の演習）
+const githubEnabled = Boolean(env('GITHUB_CLIENT_ID') && env('GITHUB_CLIENT_SECRET'));
+---
+
+<BaseLayout title="ログイン">
+  <form id="login-form">
+    <label>
+      メールアドレス
+      {/* autocomplete に webauthn を足すと、対応ブラウザがパスキー候補を候補欄に出す */}
+      <input name="email" type="email" required autocomplete="username webauthn" />
+    </label>
+    <label>
+      パスワード
+      <input name="password" type="password" required autocomplete="current-password webauthn" />
+    </label>
+    <button type="submit">パスワードでログイン</button>
+    <p class="msg" id="msg"></p>
+  </form>
+
+  <div class="divider">または</div>
+
+  <p>
+    <button type="button" class="secondary" id="passkey-btn">🔑 パスキーでログイン</button>
+  </p>
+
+  {
+    githubEnabled ? (
+      <p>
+        <button type="button" class="secondary" id="github-btn">
+          GitHub でログイン
+        </button>
+      </p>
+    ) : (
+      <p class="card">
+        GitHub ログインは未設定です。<code>.env</code> に <code>GITHUB_CLIENT_ID</code> /
+        <code>GITHUB_CLIENT_SECRET</code> を入れると有効になります（<code>docs/05-oauth-github.md</code>）。
+      </p>
+    )
+  }
+
+  <p>アカウントがない場合は <a href="/signup">新規登録</a>。</p>
+
+  <script>
+    import { authClient } from '../lib/auth-client';
+
+    const form = document.querySelector<HTMLFormElement>('#login-form')!;
+    const msg = document.querySelector<HTMLParagraphElement>('#msg')!;
+
+    const fail = (text: string) => {
+      msg.dataset.tone = 'error';
+      msg.textContent = text;
+    };
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const data = new FormData(form);
+      msg.dataset.tone = '';
+      msg.textContent = 'ログイン中…';
+
+      const { error } = await authClient.signIn.email({
+        email: String(data.get('email')),
+        password: String(data.get('password')),
+      });
+
+      if (error) return fail(`ログインに失敗しました: ${error.message ?? error.statusText}`);
+      location.href = '/dashboard';
+    });
+
+    // --- パスキー（明示的にボタンを押すパターン） ---
+    document.querySelector<HTMLButtonElement>('#passkey-btn')?.addEventListener('click', async () => {
+      msg.dataset.tone = '';
+      msg.textContent = 'パスキーを確認中…';
+
+      const result = await authClient.signIn.passkey();
+
+      if (result?.error) {
+        return fail(`パスキー認証に失敗しました: ${result.error.message ?? result.error.statusText}`);
+      }
+      location.href = '/dashboard';
+    });
+
+    // --- パスキー（Conditional UI / 入力欄の候補から選ぶパターン） ---
+    // ブラウザが対応している時だけ、裏側で「候補を出しておく」リクエストを走らせる
+    if (
+      typeof PublicKeyCredential !== 'undefined' &&
+      PublicKeyCredential.isConditionalMediationAvailable &&
+      (await PublicKeyCredential.isConditionalMediationAvailable())
+    ) {
+      void authClient.signIn.passkey({ autoFill: true }).then((result) => {
+        if (result && !result.error) location.href = '/dashboard';
+      });
+    }
+
+    // --- GitHub OAuth ---
+    document.querySelector<HTMLButtonElement>('#github-btn')?.addEventListener('click', async () => {
+      // ここでリダイレクトが始まり、GitHub 側の同意画面を経て
+      // /api/auth/callback/github に戻ってくる
+      await authClient.signIn.social({ provider: 'github', callbackURL: '/dashboard' });
+    });
+  </script>
+</BaseLayout>

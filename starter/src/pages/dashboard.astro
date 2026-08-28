@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// TODO(03-4): 未ログインなら /login にリダイレクトする
+//   const { user, session } = Astro.locals;
+//   if (!user || !session) return Astro.redirect('/login');
+const { user, session } = Astro.locals;
+---
+
+<BaseLayout title="ダッシュボード（保護ページ）">
+  {
+    user && session ? (
+      <>
+        <h2>ユーザー</h2>
+        <table>
+          <tbody>
+            <tr><th>id</th><td><code>{user.id}</code></td></tr>
+            <tr><th>name</th><td>{user.name}</td></tr>
+            <tr><th>email</th><td>{user.email}</td></tr>
+          </tbody>
+        </table>
+
+        <h2>セッション</h2>
+        <table>
+          <tbody>
+            <tr><th>session.id</th><td><code>{session.id}</code></td></tr>
+            <tr><th>有効期限</th><td>{new Date(session.expiresAt).toLocaleString('ja-JP')}</td></tr>
+          </tbody>
+        </table>
+      </>
+    ) : (
+      <p class="card">
+        セッションがありません。<code>src/middleware.ts</code> の TODO(03-3) と、
+        このファイルの TODO(03-4) を実装してください。
+      </p>
+    )
+  }
+</BaseLayout>

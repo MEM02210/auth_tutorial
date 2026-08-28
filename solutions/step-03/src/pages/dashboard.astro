@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// middleware が locals にセットしたセッションを見るだけでガードできる
+const { user, session } = Astro.locals;
+if (!user || !session) return Astro.redirect('/login');
+
+const expires = new Intl.DateTimeFormat('ja-JP', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+}).format(new Date(session.expiresAt));
+---
+
+<BaseLayout title="ダッシュボード（保護ページ）">
+  <p>このページは <code>Astro.locals.user</code> が無ければ <code>/login</code> に飛ばされます。</p>
+
+  <h2>ユーザー</h2>
+  <table>
+    <tbody>
+      <tr><th>id</th><td><code>{user.id}</code></td></tr>
+      <tr><th>name</th><td>{user.name}</td></tr>
+      <tr><th>email</th><td>{user.email}</td></tr>
+      <tr><th>emailVerified</th><td>{String(user.emailVerified)}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>セッション</h2>
+  <table>
+    <tbody>
+      <tr><th>session.id</th><td><code>{session.id}</code></td></tr>
+      <tr><th>有効期限</th><td>{expires}</td></tr>
+      <tr><th>ipAddress</th><td>{session.ipAddress || '—'}</td></tr>
+      <tr><th>userAgent</th><td style="word-break: break-all">{session.userAgent || '—'}</td></tr>
+    </tbody>
+  </table>
+
+  <h2>確かめてみよう</h2>
+  <ul class="steps">
+    <li>DevTools → Application → Cookies で <code>better-auth.session_token</code> を確認（HttpOnly / SameSite）</li>
+    <li><code>npm run db:studio</code> で <code>session</code> テーブルの行と <code>session.id</code> を突き合わせる</li>
+    <li>Cookie を削除してリロードすると <code>/login</code> に飛ぶ</li>
+  </ul>
+</BaseLayout>
