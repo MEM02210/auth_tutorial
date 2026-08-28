@@ -1,0 +1,41 @@
+{
+  "name": "astro-better-auth-lab",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "check": "astro check",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio",
+    "db:reset": "node scripts/db-reset.mjs",
+    "auth:generate": "npx auth@latest generate --config src/lib/auth.ts --output src/db/schema.ts",
+    "solve": "node scripts/solve.mjs",
+    "reset": "node scripts/solve.mjs reset"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "better-sqlite3": true
+  },
+  "dependencies": {
+    "@astrojs/node": "^11.1.4",
+    "@better-auth/drizzle-adapter": "^1.7.2",
+    "@better-auth/passkey": "^1.7.2",
+    "astro": "^7.2.9",
+    "better-auth": "^1.7.2",
+    "better-sqlite3": "^12.6.0",
+    "drizzle-orm": "^0.45.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.10",
+    "@types/better-sqlite3": "^9.6.0",
+    "drizzle-kit": "^0.31.10",
+    "typescript": "^6.0.3"
+  }
+}
