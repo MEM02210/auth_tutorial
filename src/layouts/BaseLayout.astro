@@ -1,0 +1,145 @@
+---
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+const user = Astro.locals.user;
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | Astro Better Auth Lab</title>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/">🔐 Astro Better Auth Lab</a>
+      <nav>
+        {
+          user ? (
+            <>
+              <a href="/dashboard">ダッシュボード</a>
+              <a href="/account">アカウント</a>
+              <span class="who">{user.email}</span>
+              <button type="button" data-signout>ログアウト</button>
+            </>
+          ) : (
+            <>
+              <a href="/login">ログイン</a>
+              <a href="/signup">新規登録</a>
+            </>
+          )
+        }
+      </nav>
+    </header>
+
+    <main>
+      <h1>{title}</h1>
+      <slot />
+    </main>
+
+    <script>
+      import { authClient } from '../lib/auth-client';
+
+      document.querySelector<HTMLButtonElement>('[data-signout]')?.addEventListener('click', async () => {
+        await authClient.signOut();
+        location.href = '/';
+      });
+    </script>
+
+    <style is:global>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --fg: #1b1b1f;
+        --muted: #6b7280;
+        --line: #e5e7eb;
+        --accent: #6d28d9;
+        --card: #f9fafb;
+        --danger: #b91c1c;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #16161a;
+          --fg: #e8e8ea;
+          --muted: #9ca3af;
+          --line: #2d2d33;
+          --accent: #a78bfa;
+          --card: #1e1e23;
+          --danger: #f87171;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+        line-height: 1.7;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem 1rem;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.25rem;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand { font-weight: 700; text-decoration: none; color: inherit; }
+      nav { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+      nav a { color: var(--accent); text-decoration: none; }
+      nav a:hover { text-decoration: underline; }
+      .who { color: var(--muted); font-size: 0.85rem; }
+      main { max-width: 46rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+      h1 { font-size: 1.6rem; margin-top: 0; }
+      h2 { font-size: 1.15rem; margin-top: 2.5rem; }
+      form { display: grid; gap: 0.85rem; max-width: 24rem; }
+      label { display: grid; gap: 0.3rem; font-size: 0.9rem; }
+      input {
+        padding: 0.55rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--fg);
+        font-size: 1rem;
+      }
+      button {
+        padding: 0.55rem 0.9rem;
+        border: 1px solid var(--accent);
+        border-radius: 6px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 0.95rem;
+        cursor: pointer;
+      }
+      button.secondary { background: transparent; color: var(--accent); }
+      button.link { background: none; border: none; color: var(--danger); padding: 0; text-decoration: underline; }
+      button:disabled { opacity: 0.5; cursor: progress; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 1rem 1.15rem;
+      }
+      .msg { min-height: 1.5rem; font-size: 0.9rem; }
+      .msg[data-tone='error'] { color: var(--danger); }
+      .divider {
+        display: flex; align-items: center; gap: 0.75rem;
+        color: var(--muted); font-size: 0.8rem; margin: 1.5rem 0;
+        max-width: 24rem;
+      }
+      .divider::before, .divider::after {
+        content: ''; flex: 1; height: 1px; background: var(--line);
+      }
+      table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+      th, td { text-align: left; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+      code { background: var(--card); padding: 0.1rem 0.35rem; border-radius: 4px; font-size: 0.85em; }
+      pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 1rem; overflow-x: auto; font-size: 0.8rem; }
+      ul.steps { padding-left: 1.2rem; }
+    </style>
+  </body>
+</html>

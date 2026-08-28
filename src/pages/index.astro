@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const user = Astro.locals.user;
+---
+
+<BaseLayout title="Astro × Better Auth ハンズオン">
+  <p>
+    Astro に <a href="https://www.better-auth.com/">Better Auth</a> を自前 DB
+    構成で組み込み、<strong>セッション管理 / パスキー / OAuth</strong> を動かす教材です。
+  </p>
+
+  {
+    user ? (
+      <p class="card">
+        <strong>{user.name}</strong>（{user.email}）でログイン中です。
+        <a href="/dashboard">ダッシュボードへ</a>
+      </p>
+    ) : (
+      <p class="card">
+        未ログインです。<a href="/signup">新規登録</a> か <a href="/login">ログイン</a> から始めてください。
+      </p>
+    )
+  }
+
+  <h2>進め方</h2>
+  <ul class="steps">
+    <li><code>docs/00-setup.md</code> でセットアップを確認</li>
+    <li><code>docs/01-choices.md</code> で DB / ORM の選定理由を読む</li>
+    <li><code>docs/02</code>〜<code>05</code> の順に、<code>src/</code> の <code>TODO</code> を埋める</li>
+    <li>詰まったら <code>npm run solve 02</code> のように模範解答を流し込む</li>
+  </ul>
+</BaseLayout>
